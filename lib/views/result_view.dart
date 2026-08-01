@@ -13,6 +13,9 @@ import '../models/ocr_result.dart';
 import '../theme/app_theme.dart';
 import '../utils/permissions_helper.dart';
 import '../widgets/custom_button.dart';
+import '../widgets/glassmorphism.dart';
+import '../widgets/gradient_background.dart';
+import '../widgets/liquid_bar.dart';
 import '../widgets/loading_indicator.dart';
 
 /// Vista de resultado del OCR: muestra el texto extraido y permite
@@ -24,25 +27,27 @@ class ResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Resultado OCR')),
-      body: SafeArea(
-        child: Consumer<OcrController>(
-          builder: (context, controller, child) {
-            if (controller.isProcessing) {
-              return const _ProcessingState();
-            }
-            if (controller.errorMessage != null) {
-              return _ErrorState(
-                message: controller.errorMessage!,
-                onRetry: () => _retry(context, controller),
-                onNewImage: () => _goToMainMenu(context),
-              );
-            }
-            final result = controller.lastResult;
-            if (result == null) {
-              return const _EmptyState();
-            }
-            return _ResultContent(result: result);
-          },
+      body: GradientBackground(
+        child: SafeArea(
+          child: Consumer<OcrController>(
+            builder: (context, controller, child) {
+              if (controller.isProcessing) {
+                return const _ProcessingState();
+              }
+              if (controller.errorMessage != null) {
+                return _ErrorState(
+                  message: controller.errorMessage!,
+                  onRetry: () => _retry(context, controller),
+                  onNewImage: () => _goToMainMenu(context),
+                );
+              }
+              final result = controller.lastResult;
+              if (result == null) {
+                return const _EmptyState();
+              }
+              return _ResultContent(result: result);
+            },
+          ),
         ),
       ),
     );
@@ -90,19 +95,17 @@ class _ResultContent extends StatelessWidget {
           _buildConfidenceIndicator(context, confidence),
           const SizedBox(height: 16),
           Expanded(
-            child: Container(
+            child: GlassCard(
               width: double.infinity,
+              borderRadius: 16,
+              blur: 12,
+              borderWidth: 1,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.outline),
-              ),
               child: text.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'No se detecto texto en la imagen.',
-                        style: TextStyle(color: AppColors.onSurfaceVariant),
+                        style: TextStyle(color: AppTheme.textSecondary(context)),
                       ),
                     )
                   : SelectableText(
@@ -151,25 +154,40 @@ class _ResultContent extends StatelessWidget {
 
   Widget _buildConfidenceIndicator(BuildContext context, double confidence) {
     final int percentage = (confidence * 100).round().clamp(0, 100);
-    return Row(
-      children: [
-        Text(
-          'Confianza: $percentage%',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: confidence,
-              minHeight: 6,
-              backgroundColor: AppColors.surfaceVariant,
-              color: confidence >= 0.6 ? AppColors.success : AppColors.warning,
-            ),
+    final bool high = confidence >= 0.6;
+    return GlassCard(
+      width: double.infinity,
+      borderRadius: 16,
+      blur: 10,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Confianza', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                '$percentage%',
+                style: TextStyle(
+                  color: high ? AppColors.success : AppColors.warning,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          LiquidBar(
+            progress: confidence.clamp(0.0, 1.0),
+            height: 6,
+            colors: high
+                ? const [AppColors.primary, AppColors.accent]
+                : const [AppColors.warning, AppColors.secondary],
+          ),
+        ],
+      ),
     );
   }
 
@@ -181,11 +199,26 @@ class _ResultContent extends StatelessWidget {
   }) {
     return Tooltip(
       message: tooltip,
-      child: IconButton(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 24),
-        color: AppColors.primary,
-        iconSize: 28,
+      child: GlassCard(
+        width: 56,
+        height: 56,
+        borderRadius: 16,
+        blur: 8,
+        borderWidth: 1,
+        padding: const EdgeInsets.all(0),
+        gradientColors: [
+          AppColors.primary.withValues(alpha: 0.28),
+          AppColors.secondary.withValues(alpha: 0.12),
+        ],
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Center(
+            child: Icon(icon, size: 24, color: AppColors.primary),
+          ),
+        ),
       ),
     );
   }
@@ -317,17 +350,17 @@ class _ProcessingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          LoadingIndicator(),
-          SizedBox(height: 16),
-          Text('Procesando imagen con OCR...'),
-          SizedBox(height: 8),
+          const LoadingIndicator(),
+          const SizedBox(height: 16),
+          const Text('Procesando imagen con OCR...'),
+          const SizedBox(height: 8),
           Text(
             'Extraccion 100% local',
-            style: TextStyle(color: AppColors.onSurfaceVariant),
+            style: TextStyle(color: AppTheme.textSecondary(context)),
           ),
         ],
       ),
@@ -384,7 +417,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.text_fields, size: 64, color: AppColors.outline),
+          const Icon(Icons.text_fields, size: 64, color: AppColors.primary),
           const SizedBox(height: 16),
           const Text('Aun no hay texto extraido'),
           const SizedBox(height: 24),

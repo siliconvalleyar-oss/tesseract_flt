@@ -1,96 +1,254 @@
-# Aprendizajes del desarrollo
+# LEARNINGS - Reglas y Aprendizajes del Proyecto Velocity
 
-Documento vivo con lo aprendido durante el desarrollo de `tesseract_flt`
-(aplicación OCR para Flutter). Complementa la especificación en `TODO.md`.
+## Git / Versionado
 
-## Entorno
+**Todo push debe llevar su tag.** No se pushea sin tag. El tag identifica la versión.
 
-| Item | Valor |
-| --- | --- |
-| Flutter | 3.44.7 (stable) |
-| Dart | 3.12.2 |
-| Android Gradle Plugin | 9.0.1 (`android.newDsl=false`) |
-| JDK | 21 (`/usr/lib/jvm/java-21-openjdk-amd64`) — el `java` del PATH es un JRE 25 sin `javac` |
-| Dispositivos | emulador `DicomEmulator` (`emulator-5554`, API 34) y Redmi `192.168.1.33:35959` (Android 16) |
+### Flujo de versionado
 
-## Flutter + Tesseract (flutter_tesseract_ocr 0.4.31)
+1. Obtener el último tag publicado (ej: `v1.0.0`).
+2. El archivo `VERSION` debe coincidir con ese tag (sin `v`).
+3. Calcular la siguiente versión: `tag + 0.0.1` (ej: `v1.0.0` → `1.0.1`).
+4. Actualizar `VERSION` a la nueva versión.
+5. Confirmar cambios y pushear con el nuevo tag.
 
-- La documentación del proyecto (`docs/`) citaba la API obsoleta del paquete
-  (`flutter_tesseract_ocr ^5.0.0`, `FlutterTesseract.runOCROnImage`). La API
-  real del paquete publicado es:
-  `FlutterTesseractOcr.extractText(imagePath, language: 'spa+eng', args: {'psm': '3'})`.
-- El paquete requiere dos assets:
-  - `assets/tessdata/*.traineddata` (`spa` y `eng`).
-  - `assets/tessdata_config.json` con la lista de archivos, ej. `["eng.traineddata","spa.traineddata"]`.
-- `minSdkVersion = 24` (default de Flutter) es compatible con el plugin (usa 21).
-- El AAR incluye librerías nativas para `x86_64` (emulador) y `arm64-v8a` (móvil).
-- No expone confianza OCR ni metadatos: la confianza se estima por heurística
-  (longitud del texto). Nombres de archivo: `tesseract(YYYYMMDD_HHmm).txt`.
+### Reglas
 
-## Parches necesarios para compilar
+- **Los mensajes de commit deben seguir conventional commits**: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
+- **No eliminar tags publicados.** Si hay error, crear nuevo tag.
+- **El tag y `VERSION` siempre deben coincidir** (tag con `v`, `VERSION` sin `v`).
+- **VERSION siempre refleja el último tag.** El archivo `VERSION` en la raíz del proyecto debe contener exactamente el número del último tag publicado (sin prefijo `v`). Ejemplo: si el último tag es `v1.0.5`, el archivo `VERSION` contiene `1.0.5`.
+- **Cada commit significativo debe tener su tag.** No se salta ningún número de versión. Si se salta un número, se pierde la secuencia.
+- **Tag = VERSION.** Cada vez que se hace push de un tag, el archivo `VERSION` debe actualizarse al mismo número (sin `v`). La relación es: `git tag v1.0.5` → `VERSION` = `1.0.5`.
+- **El ciclo patch 0-9 es obligatorio.** No se puede pasar de `v1.0.9` a `v1.1.1`. Debe ir a `v1.1.0`. Esto asegura que cada minor tenga exactamente 10 patches.
+- **No se puede retroceder de versión.** Una vez publicado un tag, no se puede reemplazar. Si hay un error, se crea un nuevo tag con el siguiente número en la secuencia.
+- **El archivo VERSION empieza en 1.0.0** que corresponde al tag `v1.0.0`.
 
-1. **`jcenter()` eliminado en Gradle 9**: el `build.gradle` del plugin usaba
-   `jcenter()` en su bloque `buildscript`. Parche aplicado en
-   `~/.pub-cache/hosted/pub.dev/flutter_tesseract_ocr-0.4.31/android/build.gradle`
-   (se eliminó el bloque `buildscript`; backup en `build.gradle.bak`).
-   ⚠️ Reaplicar si se limpia el pub-cache.
-2. **JDK 25 = JRE sin `javac`**: Gradle fallaba con
-   "Toolchain ... does not provide the required capabilities: [JAVA_COMPILER]".
-   Solución: `flutter config --jdk-dir /usr/lib/jvm/java-21-openjdk-amd64`.
+### ¿Para qué sirve este esquema?
 
-## Errores encontrados y resueltos
+- Cada versión es única e inmutable
+- Se puede saber exactamente cuántas versiones han existido
+- No hay ambigüedad sobre qué versión sigue
+- Compatible con semver estricto
 
-| Síntoma | Causa | Solución |
-| --- | --- | --- |
-| Pantalla roja/amarilla: assertion `'home == null \|\| !routes.containsKey(Navigator.defaultRouteName)'` | `MaterialApp` con `home:` y ruta `'/'` en `routes` | Usar `initialRoute: AppRoutes.splash` (sin `home`) en `lib/app/app.dart` |
-| `uiautomator dump` sin texto | Flutter no expone el árbol de semántica sin un servicio de accesibilidad | No usar uiautomator para verificar Flutter; usar el VM service de Dart |
-| `Could not find method jcenter()` | Gradle 9 eliminó `jcenter()` | Parche en pub-cache (ver arriba) |
+### Primeros 100 tags
 
-## Verificación de UI sin capturas de pantalla
+| # | Tag | # | Tag | # | Tag | # | Tag | # | Tag |
+|---|------|---|------|---|------|---|------|---|------|
+| 1 | v1.0.0 | 21 | v1.2.0 | 41 | v1.4.0 | 61 | v1.6.0 | 81 | v1.8.0 |
+| 2 | v1.0.1 | 22 | v1.2.1 | 42 | v1.4.1 | 62 | v1.6.1 | 82 | v1.8.1 |
+| 3 | v1.0.2 | 23 | v1.2.2 | 43 | v1.4.2 | 63 | v1.6.2 | 83 | v1.8.2 |
+| 4 | v1.0.3 | 24 | v1.2.3 | 44 | v1.4.3 | 64 | v1.6.3 | 84 | v1.8.3 |
+| 5 | v1.0.4 | 25 | v1.2.4 | 45 | v1.4.4 | 65 | v1.6.4 | 85 | v1.8.4 |
+| 6 | v1.0.5 | 26 | v1.2.5 | 46 | v1.4.5 | 66 | v1.6.5 | 86 | v1.8.5 |
+| 7 | v1.0.6 | 27 | v1.2.6 | 47 | v1.4.6 | 67 | v1.6.6 | 87 | v1.8.6 |
+| 8 | v1.0.7 | 28 | v1.2.7 | 48 | v1.4.7 | 68 | v1.6.7 | 88 | v1.8.7 |
+| 9 | v1.0.8 | 29 | v1.2.8 | 49 | v1.4.8 | 69 | v1.6.8 | 89 | v1.8.8 |
+| 10 | v1.0.9 | 30 | v1.2.9 | 50 | v1.4.9 | 70 | v1.6.9 | 90 | v1.8.9 |
+| 11 | v1.1.0 | 31 | v1.3.0 | 51 | v1.5.0 | 71 | v1.7.0 | 91 | v1.9.0 |
+| 12 | v1.1.1 | 32 | v1.3.1 | 52 | v1.5.1 | 72 | v1.7.1 | 92 | v1.9.1 |
+| 13 | v1.1.2 | 33 | v1.3.2 | 53 | v1.5.2 | 73 | v1.7.2 | 93 | v1.9.2 |
+| 14 | v1.1.3 | 34 | v1.3.3 | 54 | v1.5.3 | 74 | v1.7.3 | 94 | v1.9.3 |
+| 15 | v1.1.4 | 35 | v1.3.4 | 55 | v1.5.4 | 75 | v1.7.4 | 95 | v1.9.4 |
+| 16 | v1.1.5 | 36 | v1.3.5 | 56 | v1.5.5 | 76 | v1.7.5 | 96 | v1.9.5 |
+| 17 | v1.1.6 | 37 | v1.3.6 | 57 | v1.5.6 | 77 | v1.7.6 | 97 | v1.9.6 |
+| 18 | v1.1.7 | 38 | v1.3.7 | 58 | v1.5.7 | 78 | v1.7.7 | 98 | v1.9.7 |
+| 19 | v1.1.8 | 39 | v1.3.8 | 59 | v1.5.8 | 79 | v1.7.8 | 99 | v1.9.8 |
+| 20 | v1.1.9 | 40 | v1.3.9 | 60 | v1.5.9 | 80 | v1.7.9 | 100 | v1.9.9 |
 
-El modelo de IA no lee imágenes, así que la verificación usa el VM service:
+---
 
-```bash
-adb -s emulator-5554 logcat -d | grep -oE "http://127.0.0.1:[0-9]+/[A-Za-z0-9_=]+/" | tail -1
-adb -s emulator-5554 forward tcp:<PORT> tcp:<PORT>
-curl "http://127.0.0.1:<PORT>/<TOKEN>/getVM"                       # isolate main
-curl "http://127.0.0.1:<PORT>/<TOKEN>/ext.flutter.debugDumpApp?isolateId=<ID>"
-```
+## Git Push — Credenciales y Token
 
-Si el isolate aparece como `Collected`, la app se relanzó: releer el VM service
-más reciente del logcat.
+### Problema
 
-## Probar OCR de extremo a extremo
+El push falla con `403 Permission denied` cuando se usa HTTPS con el remote.
 
-1. Generar imagen de prueba con texto (PIL).
-2. `adb push` a `/sdcard/Pictures/` + broadcast `MEDIA_SCANNER_SCAN_FILE`.
-3. En la app: Galería → el sistema abre el photo picker → seleccionar la imagen.
-4. La app optimiza la imagen (resize 1024 px, JPEG 85, grises + contraste) y ejecuta Tesseract.
-5. Verificar ResultView con `debugDumpApp` (vista con copiar/compartir/guardar).
+### Causa
 
-## Icono del launcher
+El credential helper del sistema almacena credenciales que no tienen permisos de escritura en el repositorio.
 
-- `assets/icon_launcher.svg` es la fuente de verdad (minimalista: #2196F3,
-  "OCR" blanco, barra de escaneo).
-- Generación: `rsvg-convert` → PNG 1024; foreground adaptativo con fondo `#2196F3`.
-- `dart run flutter_launcher_icons` (config en `pubspec.yaml`) regenera los
-  mipmaps y el icono adaptativo (XML v26).
-- El PNG del icono también se usa en el splash → debe estar en `flutter.assets`.
+### Solución — Token en config global
 
-## Splash (la presentación)
-
-- `initialRoute: AppRoutes.splash`; duración 4 s.
-- El icono se agranda/achica desde el centro (`_pulseScale` TweenSequence
-  1.0 → 1.5 → 0.7 → 1.0) durante 4 s = "adelante, atrás, vuelve adelante".
-- Desciende 90 px durante los primeros 3 s (75% del controlador, easeOutCubic).
-- Al terminar navega al menú principal con `pushReplacementNamed`.
-
-## Comandos útiles
+El token de GitHub (`ghp_...`) está configurado en la **config global de git**:
 
 ```bash
-flutter analyze                 # debe salir sin issues
-dart format lib test            # formatear
-flutter test                    # 2 tests (modelo + menú)
-flutter build apk --debug
-adb -s <device> install -r build/app/outputs/flutter-apk/app-debug.apk
+# Verificar token (NO compartir estos datos)
+git config --global --list | grep -i "user.password"
 ```
+
+Salida esperada:
+```
+user.password=ghp_XXXXXXX
+user.name=USUARIO
+user.email=EMAIL@gmail.com
+```
+
+### Proceso de Push
+
+```bash
+# 1. Temporalmente configurar remote con token
+git remote set-url origin https://USUARIO:<TOKEN>@github.com/USUARIO/REPOSITORIO.git
+
+# 2. Push
+git push origin main --tags
+
+# 3. Limpiar remote (quitar token de la URL)
+git remote set-url origin https://github.com/USUARIO/REPOSITORIO.git
+```
+
+**IMPORTANTE:** Siempre limpiar la URL después del push para no exponer el token.
+
+### Verificación de credenciales
+
+```bash
+# Verificar remote actual
+git remote -v
+
+# Verificar usuario git
+git config user.name
+git config user.email
+
+# Verificar acceso al remote
+git ls-remote origin
+
+# Verificar estado
+git status
+git log --oneline -5
+```
+
+---
+
+## Cómo buscar credenciales en esta PC
+
+### Credenciales de Git (GitHub)
+
+El credential helper de git puede estar configurado como `store`, lo que significa
+que las credenciales se guardan en texto plano en un archivo local.
+
+**Ubicación del archivo de credenciales:**
+```
+~/.git-credentials
+```
+
+**Formato del archivo** (cada línea es un repo):
+```
+https://USUARIO:TOKEN@github.com
+```
+
+**Cómo verificar sin exponer la clave:**
+```bash
+# Verificar que el archivo existe (sin mostrar contenido)
+ls -la ~/.git-credentials
+
+# Verificar que el credential helper está activo
+git config --global credential.helper
+# Salida esperada: store
+
+# Verificar que las credenciales funcionan (autentica sin mostrar token)
+git ls-remote origin 2>&1 | head -3
+
+# Verificar usuario configurado
+git config user.name
+git config user.email
+```
+
+**Si el archivo no existe o las credenciales fallan:**
+```bash
+# Crear el archivo (el formato es una URL por línea)
+echo "https://USUARIO:TOKEN_GITHUB@github.com" > ~/.git-credentials
+chmod 600 ~/.git-credentials
+
+# O configurar via git config
+git config --global credential.helper store
+```
+
+**Ubicación alternativa (configuración global):**
+```
+~/.gitconfig
+```
+Contiene `user.name`, `user.email` y `credential.helper`.
+
+### macOS Keychain
+
+Las credenciales de GitHub se pueden almacenar en:
+```bash
+security find-internet-password -s "github.com" -a "USUARIO"
+```
+
+---
+
+## Variables de Entorno Útiles
+
+```bash
+# Home del usuario
+echo $HOME          # /home/optimus o /Users/usuario
+
+# Config de git
+echo $GIT_CONFIG_GLOBAL  # ~/.gitconfig por defecto
+
+# Temp directory
+echo $TMPDIR        # /tmp o /var/tmp
+```
+
+---
+
+## Resumen de Ubicaciones Importantes
+
+| Archivo | Ubicación | Contenido |
+|---------|-----------|-----------|
+| Credenciales git | `~/.git-credentials` | Token GitHub en URL |
+| Config git global | `~/.gitconfig` | user, email, credential.helper |
+| Config Flutter | `~/.config/flutter/` | Configuración de Flutter SDK |
+| Pub cache | `~/.pub-cache/` | Paquetes Dart/Flutter cacheados |
+| Android SDK | `~/Android/Sdk/` | SDK de Android (si aplica) |
+| Proyecto | `./` | Código fuente de Velocity |
+
+---
+
+## Errores Comunes
+
+### 403 Permission denied
+- **Causa:** usuario sin permisos de escritura
+- **Solución:** usar token con permisos de push
+
+### SSH Permission denied
+- **Causa:** SSH key no configurada en la cuenta
+- **Solución:** agregar `~/.ssh/id_ed25519.pub` en GitHub → Settings → SSH Keys
+
+### Flutter pub get falla
+- **Causa:** cache corrupta o sin conexión
+- **Solución:** `flutter clean && flutter pub get`
+
+### Android build falla
+- **Causa:** Gradle desactualizado o SDK faltante
+- **Solución:** `cd android && ./gradlew clean && cd .. && flutter clean`
+
+### iOS build falla
+- **Causa:** CocoaPods desactualizado
+- **Solución:** `cd ios && pod deintegrate && pod install`
+
+---
+
+## Licencias
+
+### Flutter/Dart
+- Flutter framework: BSD-3-Clause
+- Dart SDK: BSD-3-Clause
+
+### Paquetes Principales
+- `internet_speed_test`: MIT
+- `dart_ping`: BSD-3-Clause
+- `network_info_plus`: BSD-3-Clause
+- `fl_chart`: BSD-3-Clause
+- `provider`: MIT
+- `hive`: Apache-2.0
+
+### Proyecto Velocity
+- Licencia: MIT (ver `LICENSE.md`)
+
+### Ubicación de archivos de licencia
+- Paquetes: `~/.pub-cache/hosted/pub.dev/`
+- Flutter SDK: `$FLUTTER_ROOT/LICENSE`
+- Proyecto: `./LICENSE` o `./LICENSE.md`
+

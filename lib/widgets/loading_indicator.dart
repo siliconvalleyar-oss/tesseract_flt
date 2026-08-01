@@ -40,6 +40,12 @@ class _LoadingIndicatorState extends State<LoadingIndicator>
             Icons.hourglass_empty,
             size: widget.size,
             color: AppColors.primary,
+            shadows: [
+              Shadow(
+                color: AppColors.primary.withValues(alpha: 0.5),
+                blurRadius: 12,
+              ),
+            ],
           ),
         );
       },

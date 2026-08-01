@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/routes.dart';
 import '../theme/app_theme.dart';
+import '../widgets/gradient_background.dart';
 
 /// Pantalla de inicio animada. Muestra el icono del launcher (SVG) que se
 /// agranda y achica desde el centro durante 4 segundos (adelante, atras,
@@ -68,51 +69,52 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Center(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            final double t = _controller.value;
-            final double downT = (t / 0.75).clamp(0.0, 1.0);
-            final double dy = 90 * Curves.easeOutCubic.transform(downT);
-            return Transform.translate(
-              offset: Offset(0.0, dy),
-              child: Transform.scale(
-                alignment: Alignment.center,
-                scale: _pulseScale.value,
-                child: child,
+      body: GradientBackground(
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final double t = _controller.value;
+              final double downT = (t / 0.75).clamp(0.0, 1.0);
+              final double dy = 90 * Curves.easeOutCubic.transform(downT);
+              return Transform.translate(
+                offset: Offset(0.0, dy),
+                child: Transform.scale(
+                  alignment: Alignment.center,
+                  scale: _pulseScale.value,
+                  child: child,
+                ),
+              );
+            },
+            child: FadeTransition(
+              opacity: _fadeIn,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset(
+                    'assets/icon_launcher.png',
+                    width: 200,
+                    height: 200,
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    'OCR App',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary(context),
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Extrae texto de imagenes',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.textSecondary(context),
+                    ),
+                  ),
+                ],
               ),
-            );
-          },
-          child: FadeTransition(
-            opacity: _fadeIn,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  'assets/icon_launcher.png',
-                  width: 200,
-                  height: 200,
-                ),
-                const SizedBox(height: 32),
-                const Text(
-                  'OCR App',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Extrae texto de imagenes',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-              ],
             ),
           ),
         ),

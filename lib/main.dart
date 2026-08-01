@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'app/app.dart';
 import 'controllers/image_controller.dart';
 import 'controllers/ocr_controller.dart';
+import 'controllers/theme_controller.dart';
 import 'services/ocr_service.dart';
 
 Future<void> main() async {
@@ -20,6 +21,9 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider<ThemeController>(
+          create: (_) => ThemeController(),
+        ),
         ChangeNotifierProvider<OcrController>(
           create: (_) => OcrController(ocrService),
         ),

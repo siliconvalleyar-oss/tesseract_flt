@@ -11,6 +11,7 @@ import '../exceptions/permission_exception.dart';
 import '../theme/app_theme.dart';
 import '../utils/permissions_helper.dart';
 import '../widgets/custom_button.dart';
+import '../widgets/gradient_background.dart';
 import '../widgets/loading_indicator.dart';
 
 /// Vista de seleccion de imagen desde la galeria del dispositivo.
@@ -107,7 +108,7 @@ class _GalleryViewState extends State<GalleryView> {
         title: const Text('Galeria'),
         automaticallyImplyLeading: true,
       ),
-      body: SafeArea(child: _buildBody(context)),
+      body: GradientBackground(child: SafeArea(child: _buildBody(context))),
     );
   }
 
