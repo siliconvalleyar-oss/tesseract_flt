@@ -252,3 +252,62 @@ echo $TMPDIR        # /tmp o /var/tmp
 - Flutter SDK: `$FLUTTER_ROOT/LICENSE`
 - Proyecto: `./LICENSE` o `./LICENSE.md`
 
+---
+
+## Sesión Liquid Glass (v1.0.1)
+
+Aplicación de la estética "Liquid Glass" de la app de referencia (`export_skill/`) a
+`tesseract_flt`, en la rama `feature/liquid-glass-ui`.
+
+### Qué se hizo
+
+- **Tema** (`lib/theme/app_theme.dart` reescrito): paleta Liquid Glass — primary `#6C63FF`,
+  secondary `#FF6584`, accent `#00D9FF`; dark `#0D0D2B`/`#1A1A3E`/`#252550`, light
+  `#F5F5FF`/`#FFFFFF`/`#EEEEFF`. Helpers `AppTheme.textPrimary/textSecondary/surface/card(context)`,
+  `primaryGradient`, `backgroundGradient(brightness)`, `lightTheme`/`darkTheme` (Material 3).
+- **Widgets nuevos** (sin dependencias nuevas, solo Flutter SDK):
+  - `lib/widgets/gradient_background.dart` — fondo gradiente según brightness.
+  - `lib/widgets/glassmorphism.dart` — `GlassCard` y `GlassButton` (BackdropFilter + blur + gradientes translúcidos).
+  - `lib/widgets/liquid_bar.dart` — barra líquida animada (CustomPaint, senos con fase animada).
+  - `lib/widgets/theme_transition_overlay.dart` — reveal radial de 700 ms (ClipPath + agujero circular expandiéndose desde el punto del tap).
+- **Tema dark/light** (`lib/controllers/theme_controller.dart`): `ThemeController` (ChangeNotifier)
+  con `toggle(offset)`; `lib/main.dart` lo registra en `MultiProvider`; `lib/app/app.dart` usa
+  `theme`/`darkTheme`/`themeMode` y en `builder` monta el overlay sobre el árbol mientras
+  `overlayVisible`. `ThemeController.toggle` guarda el color del tema ACTUAL como `overlayColor`
+  (el overlay cubre con el color viejo y el agujero revela el nuevo).
+- **Vistas reestiladas**: splash (gradiente + icono + textos con el tema), menú principal
+  (GlassCard + LiquidBar + `_ThemeToggleButton` en la esquina superior derecha con
+  `onTapDown`→`globalPosition` para el origen del reveal), galería y resultado (GlassCard +
+  LiquidBar para la barra de confianza, botones de acción en vidrio). `camera_view.dart` se
+  dejó en negro (vista previa a pantalla completa).
+- **Icono launcher** (`assets/icon_launcher.svg` + foreground): gradiente `#6C63FF`→`#FF6584`,
+  "OCR" blanco, barra de escaneo `#00D9FF`→blanco. Regenerados los PNG con `rsvg-convert` y
+  aplicados con `dart run flutter_launcher_icons`; `adaptive_icon_background` a `#6C63FF`.
+- **`export_skill/`** (copia de referencia de la app original, otro proyecto) quedó excluido
+  del análisis (`analysis_options.yaml` → `analyzer.exclude: [export_skill/**]`) y de git
+  (`.gitignore`).
+
+### Bugs encontrados y corregidos
+
+1. **Stack del menú no ocupaba todo el ancho**: con `fit` loose, el `Stack` se encogía al
+   contenido (ancho 268 en vez de 411 logical) y el `Positioned` del toggle quedaba lejos de
+   la esquina. Fix: `fit: StackFit.expand`.
+2. **`adb shell input tap` no disparaba el GestureDetector** (down+up instantáneo). Fix de
+   verificación: `adb shell input swipe X Y X Y 120`. Los taps usan coordenadas físicas que
+   incluyen la status bar (128 px en el emulador).
+
+### Verificación
+
+- `flutter analyze` → "No issues found!"; `flutter test` → 2/2 OK.
+- `flutter build apk --debug` OK; instalado con `-r` en emulador y Redmi.
+- Emulador: splash con gradiente, menú light y dark (muestreo de píxeles), toggle light↔dark
+  verificado, galería abre el photo picker del sistema.
+- El picker hizo ANR en el emulador recién arrancado (flakiness del media provider, no de la
+  app); se recupera con `am force-stop com.android.providers.media.module`.
+- El Redmi estaba en primer plano con otra app (cad_viewer): se verificó el menú por VM service
+  y no se interfirió con la app ajena.
+
+### Release
+
+- `VERSION` = `1.0.1`, tag `v1.0.1`, commit `feat: liquid glass UI con toggle de tema claro/oscuro` (174d3d3), pusheado en `feature/liquid-glass-ui --tags`.
+

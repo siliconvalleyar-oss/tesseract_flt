@@ -45,5 +45,15 @@ app.*.map.json
 /android/app/release
 /android/build/
 
+# Android signing keys and secrets
+*.jks
+*.keystore
+key.properties
+
 # Reference copy of another app (aesthetic reference only)
 /export_skill/
+
+# Local environment overrides
+local.properties
+.env
+.env.*
