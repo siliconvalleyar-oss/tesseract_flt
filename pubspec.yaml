@@ -1,0 +1,62 @@
+name: tesseract_flt
+description: "Aplicacion movil de reconocimiento optico de caracteres (OCR)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  provider: ^6.1.2
+
+  # OCR Engine
+  flutter_tesseract_ocr: ^0.4.31
+
+  # Camera
+  camera: ^0.11.0
+
+  # Image Picker
+  image_picker: ^1.1.2
+
+  # Permissions
+  permission_handler: ^11.3.1
+
+  # File System
+  path_provider: ^2.1.4
+  path: ^1.9.0
+
+  # Share
+  share_plus: ^10.1.4
+
+  # Image Processing
+  image: ^4.3.0
+
+  # Icons
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon_launcher.png"
+  adaptive_icon_background: "#2196F3"
+  adaptive_icon_foreground: "assets/icon_launcher_foreground.png"
+  min_sdk_android: 24
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/tessdata/
+    - assets/tessdata_config.json
+    - assets/icon_launcher.png
